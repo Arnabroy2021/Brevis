@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brevis Knowledge Quiz</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: #58a6ff;
+  }
+  .quiz-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #161b22;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px #1f6feb;
+  }
+  .question {
+    margin-bottom: 20px;
+  }
+  .options button {
+    display: block;
+    width: 100%;
+    background: #21262d;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+  }
+  .options button:hover {
+    background: #30363d;
+  }
+  .options button.selected {
+    background: #238636;
+    border-color: #2ea043;
+  }
+  #submitBtn {
+    background: #1f6feb;
+    border: none;
+    padding: 12px 20px;
+    color: white;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    display: block;
+    margin: 20px auto;
+  }
+  #result {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    background: #21262d;
+    margin-top: 30px;
+  }
+  .correct-answer {
+    color: #2ea043;
+  }
+  .wrong-answer {
+    color: #f85149;
+  }
+</style>
+</head>
+<body>
+<h1>🧠 Brevis Knowledge Quiz</h1>
+<div class="quiz-container" id="quiz"></div>
+<button id="submitBtn">Submit Quiz</button>
+<div id="result"></div>
+
+<script>
+const quizData = [
+  { q: "What problem does Brevis primarily aim to solve?",
+    options: ["Data availability", "Blockchain computation limitations", "Token inflation", "Wallet security"],
+    answer: 1 },
+  { q: "What is Brevis described as in “The Brevis Guide”?",
+    options: ["A privacy protocol","The Infinite Compute Layer for Everything","A staking aggregator","A wallet infrastructure"],
+    answer: 1 },
+  { q: "Why can’t blockchains like Ethereum run faster than a single server?",
+    options: ["Due to centralized execution","Because transactions are re-executed on every node","Low storage capacity","Limited bandwidth"],
+    answer: 1 },
+  { q: "How many times is an Ethereum transaction typically re-executed?",
+    options: ["8,000","80,000","800,000","8 million"],
+    answer: 2 },
+  { q: "What is “Pico Prism”?",
+    options: ["Brevis’ reward token","A real-time Ethereum prover","A consensus mechanism","A DeFi protocol"],
+    answer: 1 },
+  { q: "What hardware was used to achieve Brevis’ 99.6% real-time proving benchmark?",
+    options: ["64 RTX 5090 GPUs","32 RTX 4090 GPUs","Custom ASIC miners","Cloud CPUs"],
+    answer: 0 },
+  { q: "What was the average proving time achieved by Brevis’ Pico Prism?",
+    options: ["12 seconds","10 seconds","6.9 seconds","5 seconds"],
+    answer: 2 },
+  { q: "What gas limit did Brevis achieve this proving benchmark on?",
+    options: ["30M","45M","60M","15M"],
+    answer: 1 },
+  { q: "What is the “Yapper Leaderboard” about?",
+    options: ["Validator performance","Influential community recognition","NFT rankings","Liquidity rewards"],
+    answer: 1 },
+  { q: "Which platform hosts the Brevis Yapper Leaderboard?",
+    options: ["Galxe","Kaito","Discord","Zealy"],
+    answer: 1 },
+  { q: "How is the Yapper Leaderboard different from standard influencer programs?",
+    options: ["It uses private data","It’s privacy-preserving and ZK-powered","It uses public scores only","It’s only for developers"],
+    answer: 1 },
+  { q: "Which project partnered with Brevis to power USD0++ incentives?",
+    options: ["MetaMask","Usual","Linea","PancakeSwap"],
+    answer: 1 },
+  { q: "What does the Brevis + Euler partnership focus on?",
+    options: ["Reward automation","Trustless rewards and deeper liquidity","Price oracles","NFT collateralization"],
+    answer: 1 },
+  { q: "Which project uses Brevis ZK for its “Ignition Program”?",
+    options: ["Linea","Bedrock","TAC","QuickSwap"],
+    answer: 0 },
+  { q: "What does the Brevis x Bedrock collaboration explore?",
+    options: ["Cross-chain swaps","Incentives in liquid restaking","NFT lending","AI trading"],
+    answer: 1 },
+  { q: "What is the goal of Brevis’ coChain AVS Mainnet?",
+    options: ["Build DeFi apps","Enable verifiable compute and validation","Create NFTs","Manage wallets"],
+    answer: 1 },
+  { q: "Which of these is not listed as a Brevis coChain AVS Node Operator?",
+    options: ["RockX","Chorus One","Forbole","Binance"],
+    answer: 3 },
+  { q: "What phrase best describes Brevis’ vision for blockchain compute?",
+    options: ["Fast Layer-2 Rollups","Infinite Verifiable Compute","Gasless Transactions","AI-Powered Oracles"],
+    answer: 1 },
+  { q: "Which project partnered with Brevis to bring trustless rewards to RWAs?",
+    options: ["PancakeSwap","OpenEden","MetaMask","TAC"],
+    answer: 1 },
+  { q: "What does Brevis aim to make possible for Ethereum-level proving?",
+    options: ["Fully off-chain computation","Real-time, trustless, and verifiable proving on consumer hardware","Layer-2 exclusive proof aggregation","GPU-free computation"],
+    answer: 1 }
+];
+
+const quizContainer = document.getElementById("quiz");
+
+quizData.forEach((item, i) => {
+  const qDiv = document.createElement("div");
+  qDiv.classList.add("question");
+  qDiv.innerHTML = `<h3>${i + 1}. ${item.q}</h3>`;
+  const optionsDiv = document.createElement("div");
+  optionsDiv.classList.add("options");
+  item.options.forEach((opt, j) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(`#q${i} button`).forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      qDiv.dataset.selected = j;
+    });
+    btn.id = `q${i}`;
+    optionsDiv.appendChild(btn);
+  });
+  qDiv.appendChild(optionsDiv);
+  quizContainer.appendChild(qDiv);
+});
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  let score = 0;
+  let output = "<h2>Quiz Results</h2>";
+  quizData.forEach((q, i) => {
+    const selected = document.querySelector(`[data-selected][data-selected-index="${i}"]`);
+  });
+  quizData.forEach((q, i) => {
+    const userAns = document.querySelectorAll(".question")[i].dataset.selected;
+    const correct = q.answer;
+    if (parseInt(userAns) === correct) score++;
+  });
+  output += `<p>You scored ${score} / ${quizData.length}</p><hr>`;
+  quizData.forEach((q, i) => {
+    output += `<p><strong>${i + 1}. ${q.q}</strong><br><span class="correct-answer">✅ ${q.options[q.answer]}</span></p>`;
+  });
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = output;
+  resultDiv.style.display = "block";
+  window.scrollTo(0, document.body.scrollHeight);
+});
+</script>
+</body>
+</html>
